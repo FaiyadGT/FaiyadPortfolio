@@ -4,9 +4,7 @@ const progressBar = document.querySelector(".scroll-progress span");
 const sectionLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];
 const slides = [...document.querySelectorAll("main section[id]")];
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const slideDuration = 1450;
-let isAnimatingSlide = false;
-let scrollFrame = null;
+let progressFrame = null;
 
 function closeMenu() {
   menuToggle.setAttribute("aria-expanded", "false");
@@ -36,83 +34,11 @@ function slideTarget(slide) {
 
 function scrollToSlide(slide) {
   if (!slide) return;
-  if (reducedMotion.matches) {
-    window.scrollTo({ top: slideTarget(slide), behavior: "auto" });
-    return;
-  }
-
-  if (scrollFrame) cancelAnimationFrame(scrollFrame);
-  const startY = window.scrollY;
-  const targetY = slideTarget(slide);
-  const distance = targetY - startY;
-  if (Math.abs(distance) < 2) return;
-
-  const previousScrollBehavior = document.documentElement.style.scrollBehavior;
-  document.documentElement.style.scrollBehavior = "auto";
-  isAnimatingSlide = true;
-  let startTime;
-
-  function animateSlide(time) {
-    if (startTime === undefined) startTime = time;
-    const progress = Math.min((time - startTime) / slideDuration, 1);
-    const eased = progress < 0.5
-      ? 4 * progress * progress * progress
-      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-
-    window.scrollTo(0, startY + distance * eased);
-
-    if (progress < 1) {
-      scrollFrame = requestAnimationFrame(animateSlide);
-      return;
-    }
-
-    window.scrollTo(0, targetY);
-    document.documentElement.style.scrollBehavior = previousScrollBehavior;
-    isAnimatingSlide = false;
-    scrollFrame = null;
-  }
-
-  scrollFrame = requestAnimationFrame(animateSlide);
-}
-
-function activeSlideIndex() {
-  const referenceY = Math.min(window.innerHeight * 0.55, window.innerHeight - 1);
-  return slides.findIndex((slide) => {
-    const bounds = slide.getBoundingClientRect();
-    return bounds.top <= referenceY && bounds.bottom > referenceY;
+  window.scrollTo({
+    top: slideTarget(slide),
+    behavior: reducedMotion.matches ? "auto" : "smooth",
   });
 }
-
-function moveSlide(direction) {
-  const currentIndex = activeSlideIndex();
-  const nextIndex = Math.max(0, Math.min(slides.length - 1, currentIndex + direction));
-  if (nextIndex !== currentIndex) scrollToSlide(slides[nextIndex]);
-}
-
-window.addEventListener("wheel", (event) => {
-  if (reducedMotion.matches || Math.abs(event.deltaY) < Math.abs(event.deltaX) || event.deltaY === 0) return;
-  if (isAnimatingSlide) {
-    event.preventDefault();
-    return;
-  }
-  const currentIndex = activeSlideIndex();
-  const nextIndex = currentIndex + (event.deltaY > 0 ? 1 : -1);
-  if (nextIndex < 0 || nextIndex >= slides.length) return;
-  event.preventDefault();
-  scrollToSlide(slides[nextIndex]);
-}, { passive: false });
-
-document.addEventListener("keydown", (event) => {
-  if (reducedMotion.matches || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
-  if (event.target.matches("a, button, input, textarea, select, [contenteditable='true']")) return;
-  if (["ArrowDown", "PageDown", " "].includes(event.key)) {
-    event.preventDefault();
-    moveSlide(1);
-  } else if (["ArrowUp", "PageUp"].includes(event.key)) {
-    event.preventDefault();
-    moveSlide(-1);
-  }
-});
 
 document.querySelectorAll('a[href^="#"]').forEach((link) => {
   link.addEventListener("click", (event) => {
@@ -125,14 +51,19 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
 });
 
 function updateScrollProgress() {
+  progressFrame = null;
   const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
   const progress = scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0;
   progressBar.style.width = `${progress}%`;
 }
 
+function scheduleScrollProgress() {
+  if (progressFrame === null) progressFrame = requestAnimationFrame(updateScrollProgress);
+}
+
 updateScrollProgress();
-window.addEventListener("scroll", updateScrollProgress, { passive: true });
-window.addEventListener("resize", updateScrollProgress);
+window.addEventListener("scroll", scheduleScrollProgress, { passive: true });
+window.addEventListener("resize", scheduleScrollProgress);
 
 if ("IntersectionObserver" in window) {
   document.body.classList.add("js-ready");
