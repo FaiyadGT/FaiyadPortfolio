@@ -1,10 +1,39 @@
 const menuToggle = document.querySelector(".menu-toggle");
 const navLinks = document.querySelector(".nav-links");
 const progressBar = document.querySelector(".scroll-progress span");
+const themeToggle = document.querySelector(".theme-toggle");
+const themeColor = document.querySelector('meta[name="theme-color"]');
 const sectionLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];
 const slides = [...document.querySelectorAll("main section[id]")];
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let progressFrame = null;
+
+function getSavedTheme() {
+  try {
+    const savedTheme = localStorage.getItem("faiyad-theme");
+    return savedTheme === "light" || savedTheme === "dark" ? savedTheme : null;
+  } catch {
+    return null;
+  }
+}
+
+function applyTheme(theme, save = false) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+  themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+  themeToggle.title = `Switch to ${isDark ? "light" : "dark"} mode`;
+  if (themeColor) themeColor.content = isDark ? "#141416" : "#f5f5f7";
+  if (save) {
+    try { localStorage.setItem("faiyad-theme", isDark ? "dark" : "light"); } catch {}
+  }
+}
+
+applyTheme(document.documentElement.dataset.theme || "light");
+themeToggle.addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(nextTheme, true);
+});
 
 function closeMenu() {
   menuToggle.setAttribute("aria-expanded", "false");

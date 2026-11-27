@@ -4,8 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f5f5f7" />
-    <meta name="description" content="Faiyad Chowdhury is a computer science student and software developer with experience in software engineering, test automation, and web development." />
-    <title>Faiyad Chowdhury — Software Engineer</title>
+    <meta name="description" content="Faiyad Chowdhury studies computer science at Wayne State University. He has worked on test automation and training simulations, and is building stock research and lane detection projects." />
+    <title>Faiyad Chowdhury — CS Student &amp; Developer</title>
+    <script>
+      (() => {
+        let savedTheme;
+        try { savedTheme = localStorage.getItem("faiyad-theme"); } catch {}
+        const theme = savedTheme === "light" || savedTheme === "dark"
+          ? savedTheme
+          : "light";
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="mediaqueries.css" />
   </head>
@@ -24,18 +34,24 @@
           <li><a href="#projects">Projects</a></li>
           <li><a class="nav-contact" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a></li>
         </ul>
+        <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" /></svg>
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+        </button>
       </nav>
     </header>
 
     <main>
       <section class="hero container" id="home" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot"></span> Computer Science · Wayne State University</p>
-          <h1 id="hero-title">I’m Faiyad.<br />I build <span>software.</span></h1>
-          <p class="hero-summary">I’m Faiyad Chowdhury, a computer science student and software developer who enjoys building useful tools, improving engineering workflows, and making technology easier to use.</p>
+          <h1 id="hero-title">
+            <span class="title-line">I’m Faiyad.</span>
+            <span class="title-line">I study <span class="title-accent">computer science.</span></span>
+          </h1>
+          <p class="hero-summary">I study CS at Wayne State. I’ve worked on test automation and training simulations. Now I’m building a stock research tool and a lane detection program.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#projects">Explore my work <span aria-hidden="true">↘</span></a>
-            <a class="button button-secondary" href="./assets/resume-example.pdf" target="_blank" rel="noopener">View résumé <span aria-hidden="true">↗</span></a>
+            <a class="button button-primary" href="#projects">See my projects <span aria-hidden="true">↘</span></a>
+            <a class="button button-secondary" href="./assets/resume.pdf" target="_blank" rel="noopener">View résumé <span aria-hidden="true">↗</span></a>
           </div>
           <div class="hero-socials" aria-label="Social links">
             <a href="https://github.com/FaiyadGT" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
@@ -48,21 +64,21 @@
             <img src="./assets/profile-pic.jpg" alt="Portrait of Faiyad Chowdhury" />
           </div>
           <div class="portrait-caption"><span>Studying at</span><strong>Wayne State University</strong></div>
-          <div class="focus-card"><span class="focus-card-icon" aria-hidden="true">✳</span><div><span>Focused on</span><strong>Software development &amp; automation</strong></div></div>
+          <div class="focus-card"><span class="focus-card-icon" aria-hidden="true">✳</span><div><span>Recent work</span><strong>Test tools &amp; automation</strong></div></div>
           <div class="portrait-index" aria-hidden="true">FC <span>—</span> 01</div>
           <span class="visual-orbit orbit-one" aria-hidden="true"></span>
           <span class="visual-orbit orbit-two" aria-hidden="true"></span>
         </div>
-        <a class="scroll-cue" href="#about"><span aria-hidden="true">↓</span> Scroll to explore</a>
+        <a class="scroll-cue" href="#about"><span aria-hidden="true">↓</span> More about me</a>
       </section>
 
       <section class="section container" id="about" aria-labelledby="about-title">
         <div class="section-heading">
-          <p class="eyebrow">A bit about me</p>
-          <h2 id="about-title">School, work,<br /><span>and what I am learning.</span></h2>
+          <p class="eyebrow">A little about me</p>
+          <h2 id="about-title">School and<br /><span>work so far.</span></h2>
         </div>
         <div class="about-grid">
-          <p class="about-copy">I’m studying Computer Science at Wayne State University, where I maintain a 3.8 GPA and explore software engineering, systems, and data. As a Software Development Intern at United Wholesale Mortgage, I built tools for tracking automated test results and improving engineering workflows. Previously, I worked on training simulations and test automation at Target. I enjoy turning practical problems into software people can use.</p>
+          <p class="about-copy">At United Wholesale Mortgage, I built a dashboard for automated test results. Before that, I worked on training simulations and automated tests at Target. At Wayne State, I’m involved with the Society of Computer Developers, WayneHacks, and the Bangladeshi Student Association.</p>
           <div class="about-facts">
             <article class="fact-card"><span class="fact-index">01</span><div><h3>Education</h3><p>B.S. in Computer Science<br />Wayne State University · GPA 3.8/4.0<br />Expected May 2027</p></div></article>
             <article class="fact-card"><span class="fact-index">02</span><div><h3>Relevant coursework</h3><p>Data Structures &amp; Algorithms, Software Engineering, Operating Systems, and Database Management.</p></div></article>
@@ -73,7 +89,7 @@
 
       <section class="section section-bordered container" id="experience" aria-labelledby="experience-title">
         <div class="section-heading section-heading-row">
-          <div><p class="eyebrow">Where I’ve contributed</p><h2 id="experience-title">Experience</h2></div>
+          <div><p class="eyebrow">Where I’ve worked</p><h2 id="experience-title">Experience</h2></div>
           <span class="section-mark" aria-hidden="true">01 / 03</span>
         </div>
         <article class="experience-entry">
@@ -82,9 +98,9 @@
             <p class="experience-meta">Software Development Intern <span>·</span> United Wholesale Mortgage · Pontiac, MI</p>
             <h3>May 2026 – August 2026</h3>
             <ul>
-              <li>Built a centralized dashboard for automated test results from Jenkins and TestKube, helping the development team monitor test activity.</li>
-              <li>Integrated Jenkins and TestKube APIs to surface test types, build status, execution times, and failure details; added charts, filters, and test history to help identify recurring and flaky tests.</li>
-              <li>Improved test-data storage and retrieval with SQL and database optimizations, reducing unnecessary processing and infrastructure usage by approximately $50,000 per month.</li>
+              <li>Built one dashboard for automated test results from Jenkins and TestKube.</li>
+              <li>Connected both APIs and added charts, filters, build details, and test history to make recurring and flaky tests easier to investigate.</li>
+              <li>Updated SQL storage and retrieval to cut processing and infrastructure use, with estimated savings of about $50,000 per month.</li>
             </ul>
           </div>
           <span class="experience-tag">C# · React · SQL</span>
@@ -95,10 +111,10 @@
             <p class="experience-meta">Software Engineering Intern <span>·</span> Target · Minneapolis, MN</p>
             <h3>June 2025 – October 2025</h3>
             <ul>
-              <li>Created interactive training and simulation games in Unity and Java so fulfillment-center staff could practice warehouse processes in a virtual environment.</li>
-              <li>Built automated tests with JUnit, Selenium, and Appium for game functionality and internal applications across devices.</li>
-              <li>Used SQL to manage training data and track game performance, completion, and test results; automated builds, tests, and deployments with Bash and Jenkins.</li>
-              <li>Collaborated with engineering and operations teams to troubleshoot issues, improve features, and deploy updates based on feedback.</li>
+              <li>Built training simulations in Unity and Java so fulfillment center staff could practice warehouse tasks.</li>
+              <li>Wrote JUnit, Selenium, and Appium tests for the games and internal apps across devices.</li>
+              <li>Used SQL to track training and test results, and Bash and Jenkins to automate builds, tests, and deployments.</li>
+              <li>Worked with engineering and operations to fix issues and ship updates based on team feedback.</li>
             </ul>
           </div>
           <span class="experience-tag">Java · Selenium · Appium</span>
@@ -109,9 +125,9 @@
             <p class="experience-meta">Retail Sales Manager <span>·</span> T-Mobile · Troy, MI</p>
             <h3>August 2022 – June 2024</h3>
             <ul>
-              <li>Led a team of 8+ associates, driving sales performance, monthly target attainment, and customer satisfaction.</li>
-              <li>Oversaw daily operations, inventory, and compliance in a fast-paced retail environment.</li>
-              <li>Managed hiring, training, and performance reviews to keep the team aligned with sales goals.</li>
+              <li>Led a team of 8+ associates and kept the team on track with monthly sales goals and customer service.</li>
+              <li>Handled daily store operations, inventory, and compliance.</li>
+              <li>Hired, trained, and reviewed team members.</li>
             </ul>
           </div>
           <span class="experience-tag">Leadership</span>
@@ -120,20 +136,20 @@
 
       <section class="section section-bordered container" id="projects" aria-labelledby="projects-title">
         <div class="section-heading section-heading-row">
-          <div><p class="eyebrow">Things I have made</p><h2 id="projects-title">Projects</h2></div>
+          <div><p class="eyebrow">Things I’m working on</p><h2 id="projects-title">Projects</h2></div>
           <span class="section-mark" aria-hidden="true">02 / 03</span>
         </div>
         <div class="projects-grid">
           <article class="project-card">
             <p class="project-type">In development</p>
             <h3>VANTIV</h3>
-            <p>Building an AI-powered stock research agent to monitor markets, analyze financial data, and spot trends.</p>
+            <p>A stock research tool I’m building to track markets and look for patterns in financial data.</p>
             <ul class="skill-list" aria-label="Technologies used"><li>AI</li><li>Market research</li><li>Data analysis</li></ul>
           </article>
           <article class="project-card">
             <p class="project-type">In development</p>
             <h3>ADAS Vision</h3>
-            <p>Building a Python computer vision system that processes video to detect lane markings for advanced driver assistance systems.</p>
+            <p>A Python computer vision project that detects lane markings in video.</p>
             <ul class="skill-list" aria-label="Technologies used"><li>Python</li><li>Computer vision</li><li>Image processing</li></ul>
           </article>
         </div>
@@ -141,7 +157,7 @@
 
       <section class="section container" id="skills" aria-labelledby="skills-title">
         <div class="section-heading section-heading-row">
-          <div><p class="eyebrow">What I use</p><h2 id="skills-title">Skills &amp; technologies</h2></div>
+          <div><p class="eyebrow">Tools I’ve used</p><h2 id="skills-title">Skills &amp; technologies</h2></div>
           <span class="section-mark" aria-hidden="true">03 / 03</span>
         </div>
         <div class="skills-grid">
@@ -153,9 +169,9 @@
 
       <section class="contact-section" id="contact" aria-labelledby="contact-title">
         <div class="container contact-inner">
-          <p class="eyebrow">Want to talk?</p>
-          <h2 id="contact-title">Let’s make<br /><span>something useful.</span></h2>
-          <a class="button button-primary" href="mailto:faiyadc6@gmail.com">Get in touch <span aria-hidden="true">↗</span></a>
+          <p class="eyebrow">Say hello</p>
+          <h2 id="contact-title">Have a question?<br /><span>Email me.</span></h2>
+          <a class="button button-primary" href="mailto:faiyadc6@gmail.com">Email Faiyad <span aria-hidden="true">↗</span></a>
           <div class="contact-links"><a href="mailto:faiyadc6@gmail.com">faiyadc6@gmail.com</a><a href="https://www.linkedin.com/in/faiyadc/" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a><a href="https://github.com/FaiyadGT" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>
