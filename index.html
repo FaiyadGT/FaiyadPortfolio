@@ -6,13 +6,21 @@
     <meta name="theme-color" content="#f5f5f7" />
     <meta name="description" content="Faiyad Chowdhury studies computer science at Wayne State University. He has worked on test automation and training simulations, and is building stock research and lane detection projects." />
     <title>Faiyad Chowdhury — CS Student &amp; Developer</title>
+    <link rel="canonical" href="https://faiyadgt.github.io/FaiyadPortfolio/" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1d1f'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,Segoe UI,sans-serif' font-size='30' font-weight='700' fill='%23fff'%3EFC%3C/text%3E%3C/svg%3E" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Faiyad Chowdhury — CS Student &amp; Developer" />
+    <meta property="og:description" content="Computer science student at Wayne State. Software internships at United Wholesale Mortgage and Target, focused on testing tools and automation." />
+    <meta property="og:url" content="https://faiyadgt.github.io/FaiyadPortfolio/" />
+    <meta property="og:image" content="https://faiyadgt.github.io/FaiyadPortfolio/assets/profile-pic.jpg" />
+    <meta name="twitter:card" content="summary" />
     <script>
       (() => {
         let savedTheme;
         try { savedTheme = localStorage.getItem("faiyad-theme"); } catch {}
         const theme = savedTheme === "light" || savedTheme === "dark"
           ? savedTheme
-          : "light";
+          : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
         document.documentElement.dataset.theme = theme;
       })();
     </script>
@@ -30,8 +38,8 @@
         <ul class="nav-links" id="primary-menu">
           <li><a href="#about">About</a></li>
           <li><a href="#experience">Experience</a></li>
-          <li><a href="#skills">Skills</a></li>
           <li><a href="#projects">Projects</a></li>
+          <li><a href="#skills">Skills</a></li>
           <li><a class="nav-contact" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a></li>
         </ul>
         <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
@@ -48,20 +56,20 @@
             <span class="title-line">I’m Faiyad.</span>
             <span class="title-line">I study <span class="title-accent">computer science.</span></span>
           </h1>
-          <p class="hero-summary">I study CS at Wayne State. I’ve worked on test automation and training simulations. Now I’m building a stock research tool and a lane detection program.</p>
+          <p class="hero-summary">CS student at Wayne State, graduating May 2027. I build testing tools and automation, most recently a test-results dashboard at United Wholesale Mortgage. On the side, I’m building a stock research tool and a lane detection program.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#projects">See my projects <span aria-hidden="true">↘</span></a>
             <a class="button button-secondary" href="./assets/resume.pdf" target="_blank" rel="noopener">View résumé <span aria-hidden="true">↗</span></a>
           </div>
-          <div class="hero-socials" aria-label="Social links">
+          <nav class="hero-socials" aria-label="Social links">
             <a href="https://github.com/FaiyadGT" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
             <a href="https://www.linkedin.com/in/faiyadc/" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
             <a href="mailto:faiyadc6@gmail.com">Email <span aria-hidden="true">↗</span></a>
-          </div>
+          </nav>
         </div>
         <div class="hero-visual">
           <div class="portrait-frame">
-            <img src="./assets/profile-pic.jpg" alt="Portrait of Faiyad Chowdhury" />
+            <img src="./assets/profile-pic.jpg" alt="Portrait of Faiyad Chowdhury" width="400" height="400" fetchpriority="high" />
           </div>
           <div class="portrait-caption"><span>Studying at</span><strong>Wayne State University</strong></div>
           <div class="focus-card"><span class="focus-card-icon" aria-hidden="true">✳</span><div><span>Recent work</span><strong>Test tools &amp; automation</strong></div></div>
@@ -78,7 +86,7 @@
           <h2 id="about-title">School and<br /><span>work so far.</span></h2>
         </div>
         <div class="about-grid">
-          <p class="about-copy">At United Wholesale Mortgage, I built a dashboard for automated test results. Before that, I worked on training simulations and automated tests at Target. At Wayne State, I’m involved with the Society of Computer Developers, WayneHacks, and the Bangladeshi Student Association.</p>
+          <p class="about-copy">Most of my work so far has been in testing and automation. At Target, I built training simulations in Unity and the tests behind them. At United Wholesale Mortgage, I pulled Jenkins and TestKube results into one dashboard and reworked its SQL storage. Before tech, I spent two years managing a team of 8+ at T-Mobile.</p>
           <div class="about-facts">
             <article class="fact-card"><span class="fact-index">01</span><div><h3>Education</h3><p>B.S. in Computer Science<br />Wayne State University · GPA 3.8/4.0<br />Expected May 2027</p></div></article>
             <article class="fact-card"><span class="fact-index">02</span><div><h3>Relevant coursework</h3><p>Data Structures &amp; Algorithms, Software Engineering, Operating Systems, and Database Management.</p></div></article>
@@ -95,12 +103,12 @@
         <article class="experience-entry">
           <div class="experience-rail"><span></span></div>
           <div class="experience-content">
-            <p class="experience-meta">Software Development Intern <span>·</span> United Wholesale Mortgage · Pontiac, MI</p>
-            <h3>May 2026 – August 2026</h3>
+            <h3>Software Development Intern</h3>
+            <p class="experience-meta">United Wholesale Mortgage · Pontiac, MI <span>·</span> <time>May 2026 – August 2026</time></p>
             <ul>
               <li>Built one dashboard for automated test results from Jenkins and TestKube.</li>
               <li>Connected both APIs and added charts, filters, build details, and test history to make recurring and flaky tests easier to investigate.</li>
-              <li>Updated SQL storage and retrieval to cut processing and infrastructure use, with estimated savings of about $50,000 per month.</li>
+              <li>Updated SQL storage and retrieval to cut processing and infrastructure use, with estimated savings of about <strong>$50,000 per month</strong>.</li>
             </ul>
           </div>
           <span class="experience-tag">C# · React · SQL</span>
@@ -108,8 +116,8 @@
         <article class="experience-entry">
           <div class="experience-rail"><span></span></div>
           <div class="experience-content">
-            <p class="experience-meta">Software Engineering Intern <span>·</span> Target · Minneapolis, MN</p>
-            <h3>June 2025 – October 2025</h3>
+            <h3>Software Engineering Intern</h3>
+            <p class="experience-meta">Target · Minneapolis, MN <span>·</span> <time>June 2025 – October 2025</time></p>
             <ul>
               <li>Built training simulations in Unity and Java so fulfillment center staff could practice warehouse tasks.</li>
               <li>Wrote JUnit, Selenium, and Appium tests for the games and internal apps across devices.</li>
@@ -122,8 +130,8 @@
         <article class="experience-entry">
           <div class="experience-rail"><span></span></div>
           <div class="experience-content">
-            <p class="experience-meta">Retail Sales Manager <span>·</span> T-Mobile · Troy, MI</p>
-            <h3>August 2022 – June 2024</h3>
+            <h3>Retail Sales Manager</h3>
+            <p class="experience-meta">T-Mobile · Troy, MI <span>·</span> <time>August 2022 – June 2024</time></p>
             <ul>
               <li>Led a team of 8+ associates and kept the team on track with monthly sales goals and customer service.</li>
               <li>Handled daily store operations, inventory, and compliance.</li>
@@ -153,6 +161,7 @@
             <ul class="skill-list" aria-label="Technologies used"><li>Python</li><li>Computer vision</li><li>Image processing</li></ul>
           </article>
         </div>
+        <a class="text-link projects-more" href="https://github.com/FaiyadGT" target="_blank" rel="noopener">More on GitHub <span aria-hidden="true">↗</span></a>
       </section>
 
       <section class="section container" id="skills" aria-labelledby="skills-title">
@@ -177,7 +186,7 @@
       </section>
     </main>
 
-    <footer class="site-footer container"><a class="brand" href="#home">FC<span>.</span></a><p>© 2026 Faiyad Chowdhury</p><a class="back-top" href="#home">Back to top ↑</a></footer>
+    <footer class="site-footer container"><a class="brand" href="#home">FC<span>.</span></a><p>© <span class="year">2026</span> Faiyad Chowdhury</p><a class="back-top" href="#home">Back to top ↑</a></footer>
     <script src="script.js"></script>
   </body>
 </html>

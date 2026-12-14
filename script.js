@@ -30,6 +30,15 @@ function applyTheme(theme, save = false) {
 }
 
 applyTheme(document.documentElement.dataset.theme || "light");
+
+// With no saved choice, follow the system setting as it changes.
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+systemDark.addEventListener?.("change", (event) => {
+  if (!getSavedTheme()) applyTheme(event.matches ? "dark" : "light");
+});
+
+const yearEl = document.querySelector(".year");
+if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 themeToggle.addEventListener("click", () => {
   const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   applyTheme(nextTheme, true);
