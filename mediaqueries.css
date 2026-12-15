@@ -9,13 +9,18 @@
   .orbit-two { width: 420px; }
   .about-grid { grid-template-columns: 1fr .9fr; gap: 52px; }
   .section { padding-top: 72px; padding-bottom: 72px; }
+  .game { grid-template-columns: 1fr; gap: 28px; }
 }
 
 @media (max-width: 680px) {
   html { scroll-padding-top: 68px; scroll-snap-type: y proximity; }
   .container { width: calc(100% - 40px); }
   .nav { min-height: 68px; }
-  .theme-toggle { order: 2; margin-left: auto; margin-right: 10px; }
+  .nav-actions { order: 2; margin-left: auto; margin-right: 10px; }
+  .palette-trigger { display: none; }
+  .game { grid-template-columns: 1fr; }
+  .game-board { gap: 6px; }
+  .game-cell { min-height: 64px; font-size: .62rem; }
   .menu-toggle { display: flex; width: 42px; height: 42px; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: transparent; cursor: pointer; }
   .menu-toggle { order: 3; }
   .menu-toggle span { width: 17px; height: 1px; background: var(--text); transition: transform .2s ease; }
