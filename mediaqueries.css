@@ -48,7 +48,8 @@
   .experience-tag { grid-column: 2; justify-self: start; }
   .skills-grid { grid-template-columns: 1fr; }
   .skill-group { min-height: auto; padding: 23px; }
-  .skill-group + .skill-group { border-top: 1px solid var(--line); border-left: 0; }
+  .skill-group:nth-child(even) { border-left: 0; }
+  .skill-group + .skill-group { border-top: 1px solid var(--line); }
   .skill-number { margin-bottom: 13px; }
   .skill-group h3 { margin-bottom: 13px; }
   .projects-grid { grid-template-columns: 1fr; }

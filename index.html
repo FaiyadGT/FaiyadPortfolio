@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="mediaqueries.css" />
   </head>
   <body>
+    <a class="skip-link" href="#about">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <header class="site-header">
       <nav class="nav container" aria-label="Main navigation">
@@ -54,9 +55,9 @@
         <div class="hero-copy">
           <h1 id="hero-title">
             <span class="title-line">I’m Faiyad.</span>
-            <span class="title-line">I study <span class="title-accent">computer science.</span></span>
+            <span class="title-line">I build <span class="title-accent">software that tests software.</span></span>
           </h1>
-          <p class="hero-summary">CS student at Wayne State, graduating May 2027. I build testing tools and automation, most recently a test-results dashboard at United Wholesale Mortgage. On the side, I’m building a stock research tool and a lane detection program.</p>
+          <p class="hero-summary">Computer science student at Wayne State, graduating May 2027. Most recently, I built a test-results dashboard at United Wholesale Mortgage. On the side, I’m working on a stock research tool and a lane detection program.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#projects">See my projects <span aria-hidden="true">↘</span></a>
             <a class="button button-secondary" href="./assets/resume.pdf" target="_blank" rel="noopener">View résumé <span aria-hidden="true">↗</span></a>
@@ -106,9 +107,9 @@
             <h3>Software Development Intern</h3>
             <p class="experience-meta">United Wholesale Mortgage · Pontiac, MI <span>·</span> <time>May 2026 – August 2026</time></p>
             <ul>
-              <li>Built one dashboard for automated test results from Jenkins and TestKube.</li>
-              <li>Connected both APIs and added charts, filters, build details, and test history to make recurring and flaky tests easier to investigate.</li>
-              <li>Updated SQL storage and retrieval to cut processing and infrastructure use, with estimated savings of about <strong>$50,000 per month</strong>.</li>
+              <li>Built a dashboard that brings automated test results from Jenkins and TestKube into one place.</li>
+              <li>Added charts, filters, build details, and test history so recurring and flaky tests are easier to track down.</li>
+              <li>Reworked SQL storage and retrieval to cut processing and infrastructure costs, saving an estimated <strong>$50,000 per month</strong>.</li>
             </ul>
           </div>
           <span class="experience-tag">C# · React · SQL</span>
@@ -119,10 +120,10 @@
             <h3>Software Engineering Intern</h3>
             <p class="experience-meta">Target · Minneapolis, MN <span>·</span> <time>June 2025 – October 2025</time></p>
             <ul>
-              <li>Built training simulations in Unity and Java so fulfillment center staff could practice warehouse tasks.</li>
-              <li>Wrote JUnit, Selenium, and Appium tests for the games and internal apps across devices.</li>
-              <li>Used SQL to track training and test results, and Bash and Jenkins to automate builds, tests, and deployments.</li>
-              <li>Worked with engineering and operations to fix issues and ship updates based on team feedback.</li>
+              <li>Built Unity and Java training simulations that let fulfillment center staff practice warehouse tasks.</li>
+              <li>Wrote JUnit, Selenium, and Appium tests for the simulations and internal apps across devices.</li>
+              <li>Tracked training and test results in SQL, and automated builds, tests, and deployments with Bash and Jenkins.</li>
+              <li>Worked with engineering and operations teams to fix issues and ship updates based on feedback.</li>
             </ul>
           </div>
           <span class="experience-tag">Java · Selenium · Appium</span>
@@ -133,8 +134,8 @@
             <h3>Retail Sales Manager</h3>
             <p class="experience-meta">T-Mobile · Troy, MI <span>·</span> <time>August 2022 – June 2024</time></p>
             <ul>
-              <li>Led a team of 8+ associates and kept the team on track with monthly sales goals and customer service.</li>
-              <li>Handled daily store operations, inventory, and compliance.</li>
+              <li>Led a team of 8+ associates toward monthly sales and customer service goals.</li>
+              <li>Ran daily store operations, inventory, and compliance.</li>
               <li>Hired, trained, and reviewed team members.</li>
             </ul>
           </div>
@@ -151,7 +152,7 @@
           <article class="project-card">
             <p class="project-type">In development</p>
             <h3>VANTIV</h3>
-            <p>A stock research tool I’m building to track markets and look for patterns in financial data.</p>
+            <p>A stock research tool that tracks markets and looks for patterns in financial data.</p>
             <ul class="skill-list" aria-label="Technologies used"><li>AI</li><li>Market research</li><li>Data analysis</li></ul>
           </article>
           <article class="project-card">
@@ -172,14 +173,15 @@
         <div class="skills-grid">
           <article class="skill-group"><span class="skill-number">01</span><h3>Languages</h3><ul class="skill-list"><li>C++</li><li>Python</li><li>Java</li><li>Swift</li><li>JavaScript</li><li>C#</li><li>PHP</li><li>Bash</li></ul></article>
           <article class="skill-group"><span class="skill-number">02</span><h3>Web &amp; frameworks</h3><ul class="skill-list"><li>HTML</li><li>CSS</li><li>React.js</li><li>Angular</li><li>Unity</li></ul></article>
-          <article class="skill-group"><span class="skill-number">03</span><h3>Tools, testing &amp; data</h3><ul class="skill-list"><li>SQL</li><li>Git</li><li>VS Code</li><li>JUnit</li><li>Selenium</li><li>Appium</li><li>Jenkins</li><li>Twilio</li><li>TestNG</li><li>TestKube</li><li>Dynatrace</li><li>Xcode</li><li>Jira</li></ul></article>
+          <article class="skill-group"><span class="skill-number">03</span><h3>Testing &amp; CI</h3><ul class="skill-list"><li>JUnit</li><li>TestNG</li><li>Selenium</li><li>Appium</li><li>TestKube</li><li>Jenkins</li><li>Dynatrace</li></ul></article>
+          <article class="skill-group"><span class="skill-number">04</span><h3>Data &amp; tools</h3><ul class="skill-list"><li>SQL</li><li>Git</li><li>Jira</li><li>Twilio</li><li>Xcode</li><li>VS Code</li></ul></article>
         </div>
       </section>
 
       <section class="contact-section" id="contact" aria-labelledby="contact-title">
         <div class="container contact-inner">
-          <p class="eyebrow">Say hello</p>
-          <h2 id="contact-title">Have a question?<br /><span>Email me.</span></h2>
+          <p class="eyebrow">Get in touch</p>
+          <h2 id="contact-title">Want to work together?<br /><span>Let’s talk.</span></h2>
           <a class="button button-primary" href="mailto:faiyadc6@gmail.com">Email Faiyad <span aria-hidden="true">↗</span></a>
           <div class="contact-links"><a href="mailto:faiyadc6@gmail.com">faiyadc6@gmail.com</a><a href="https://www.linkedin.com/in/faiyadc/" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a><a href="https://github.com/FaiyadGT" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div>
         </div>
