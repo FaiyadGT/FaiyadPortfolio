@@ -107,7 +107,7 @@ if ("IntersectionObserver" in window) {
   document.body.classList.add("js-ready");
 
   const revealTargets = document.querySelectorAll(
-    ".section-heading, .about-copy, .fact-card, .experience-entry, .skill-group, .project-card, .game, .contact-inner > *",
+    ".section-heading, .about-copy, .fact-card, .experience-entry, .skill-group, .project-card, .play-body, .contact-inner > *",
   );
 
   revealTargets.forEach((element, index) => {
@@ -190,7 +190,8 @@ const commands = [
   { label: "Experience", group: "Go to", run: () => goTo("#experience") },
   { label: "Projects", group: "Go to", run: () => goTo("#projects") },
   { label: "Skills", group: "Go to", run: () => goTo("#skills") },
-  { label: "Play: Squash the flaky tests", group: "Go to", keywords: "game", run: () => goTo("#play") },
+  { label: "Play Deploy Runner", group: "Game", keywords: "jump runner", run: () => { selectPlayTab("tab-runner"); goTo("#play"); } },
+  { label: "Play Squash the flaky tests", group: "Game", keywords: "click", run: () => { selectPlayTab("tab-flaky"); goTo("#play"); } },
   { label: "Contact", group: "Go to", run: () => goTo("#contact") },
   { label: "Copy email address", group: "Contact", run: copyEmail },
   { label: "Open résumé", group: "Link", keywords: "resume cv pdf", run: () => window.open("./assets/resume.pdf", "_blank", "noopener") },
@@ -575,3 +576,464 @@ if (window.matchMedia("(hover: hover)").matches) {
 
 console.log(`%cHi! 👋%c\nPress ${isMac ? "⌘K" : "Ctrl K"} for the command menu, or run the page's test suite from the footer.`,
   "font: 600 16px system-ui", "font: 13px system-ui; color: #6e6e73");
+
+/* ---------- Play section tabs ---------- */
+const playTabs = [...document.querySelectorAll('.play-tabs [role="tab"]')];
+
+function selectPlayTab(id) {
+  playTabs.forEach((tab) => {
+    const selected = tab.id === id;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+  });
+}
+
+playTabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => selectPlayTab(tab.id));
+  tab.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    const next = playTabs[(index + (event.key === "ArrowRight" ? 1 : -1) + playTabs.length) % playTabs.length];
+    selectPlayTab(next.id);
+    next.focus();
+  });
+});
+
+/* ---------- Game: Deploy Runner ---------- */
+(() => {
+  const runner = document.querySelector(".runner");
+  if (!runner) return;
+  const panel = runner.closest(".play-panel");
+  const stage = runner.querySelector(".runner-stage");
+  const canvas = runner.querySelector(".runner-canvas");
+  const ctx = canvas.getContext("2d");
+  const overlayTitle = runner.querySelector(".runner-overlay strong");
+  const overlayText = runner.querySelector(".runner-overlay span");
+  const scoreEl = runner.querySelector(".runner-score");
+  const bestEl = runner.querySelector(".runner-best");
+  const statusEl = runner.querySelector(".runner-status");
+  const startButton = runner.querySelector(".runner-start");
+  const startLabel = startButton.firstChild;
+
+  const BEST_KEY = "faiyad-runner-best";
+  const SIZE = 26;            // player square, px
+  const GRAVITY = 2600;       // px/s²
+  const JUMP_VELOCITY = 820;  // px/s, about a 130px jump
+  const SHORT_HOP = 320;      // velocity cap when the jump key is released early
+  const PX_PER_METER = 30;
+
+  let W = 0;
+  let H = 0;
+  let colors = {};
+  let state = "idle"; // idle | running | paused | over
+  let raf = null;
+  let lastTime = 0;
+
+  let best = 0;
+  try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch {}
+  bestEl.textContent = `${best}m`;
+
+  let player;
+  let obstacles;
+  let skyBars;
+  let distance;
+  let sinceSpawn;
+  let nextGap;
+  let speed;
+  let elapsed;
+  let jumpBuffer;
+  let jumpHeld;
+  let banner;
+  let lastShownMeters;
+
+  const groundY = () => H - 38;
+  const playerX = () => Math.max(44, W * 0.1);
+  const meters = () => Math.floor(distance / PX_PER_METER);
+
+  function readColors() {
+    const css = getComputedStyle(document.documentElement);
+    const get = (name) => css.getPropertyValue(name).trim();
+    colors = {
+      text: get("--text"), muted: get("--muted"), subtle: get("--subtle"), line: get("--line"),
+      chip: get("--chip-border"), surface: get("--surface"), accent: get("--accent"),
+      pass: get("--pass"), fail: get("--fail"), failBg: get("--fail-bg"),
+      mono: get("--mono") || "monospace",
+    };
+  }
+
+  function reset() {
+    player = { h: 0, vy: 0 };
+    obstacles = [];
+    distance = 0;
+    sinceSpawn = 0;
+    nextGap = 520;
+    speed = 380;
+    elapsed = 0;
+    jumpBuffer = 0;
+    jumpHeld = false;
+    banner = null;
+    lastShownMeters = -1;
+    skyBars = Array.from({ length: 7 }, () => newSkyBar(Math.random() * W));
+  }
+
+  function newSkyBar(x) {
+    return { x, y: 18 + Math.random() * Math.max(groundY() - 100, 40), w: 28 + Math.random() * 70 };
+  }
+
+  function resize() {
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = rect.width;
+    H = rect.height;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!skyBars) reset();
+    draw();
+  }
+
+  /* ----- spawning & physics ----- */
+  function spawn() {
+    const m = meters();
+    const r = Math.random();
+    let o;
+    if (m > 250 && r < 0.22) {
+      o = { type: "flaky", w: 30, h: 16, bottom: 44, phase: Math.random() * 6 };
+    } else if (m > 120 && r < 0.42) {
+      o = { type: "bugs", w: 50, h: 18, bottom: 0 };
+    } else if (r < 0.7) {
+      o = { type: "bug", w: 26, h: 18, bottom: 0 };
+    } else {
+      o = { type: "build", w: 22, h: 34 + Math.random() * (m > 200 ? 22 : 12), bottom: 0 };
+    }
+    o.x = W + 20;
+    obstacles.push(o);
+    sinceSpawn = 0;
+    // Always leave room to land and jump again at the current speed.
+    nextGap = speed * 0.72 + 70 + Math.random() * speed * 0.9;
+  }
+
+  function jump() {
+    player.vy = JUMP_VELOCITY;
+    jumpBuffer = 0;
+  }
+
+  function obstacleBottom(o) {
+    return o.type === "flaky" ? o.bottom + Math.sin(elapsed * 5 + o.phase) * 4 : o.bottom;
+  }
+
+  function hits(o) {
+    const px = playerX();
+    const ob = obstacleBottom(o);
+    return px + 4 < o.x + o.w - 4 && px + SIZE - 4 > o.x + 4
+      && player.h + 3 < ob + o.h && player.h + SIZE - 3 > ob;
+  }
+
+  function update(dt) {
+    elapsed += dt;
+    speed = Math.min(900, 380 + elapsed * 9);
+    const dx = speed * dt;
+    distance += dx;
+    sinceSpawn += dx;
+
+    // Player
+    const onGround = player.h <= 0 && player.vy <= 0;
+    if (jumpBuffer > 0) {
+      jumpBuffer -= dt;
+      if (onGround) jump();
+    }
+    player.vy -= GRAVITY * dt;
+    player.h += player.vy * dt;
+    if (player.h <= 0) { player.h = 0; player.vy = 0; }
+
+    // World
+    if (sinceSpawn >= nextGap) spawn();
+    obstacles.forEach((o) => { o.x -= dx; });
+    obstacles = obstacles.filter((o) => o.x + o.w > -30);
+    skyBars.forEach((bar, i) => {
+      bar.x -= dx * 0.22;
+      if (bar.x + bar.w < 0) skyBars[i] = newSkyBar(W + Math.random() * 120);
+    });
+
+    // Score and milestones
+    const m = meters();
+    if (m !== lastShownMeters) {
+      lastShownMeters = m;
+      scoreEl.textContent = `${m}m`;
+      if (m > 0 && m % 250 === 0) banner = { text: `${m}m shipped ✓`, t: 1.4 };
+    }
+    if (banner) { banner.t -= dt; if (banner.t <= 0) banner = null; }
+
+    if (obstacles.some(hits)) gameOver();
+  }
+
+  /* ----- drawing ----- */
+  function rounded(x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  }
+
+  function drawBug(x, top, w, h, flying) {
+    const cy = top + h * 0.55;
+    ctx.strokeStyle = colors.fail;
+    ctx.fillStyle = colors.fail;
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    if (flying) {
+      const flap = Math.abs(Math.sin(elapsed * 28)) * 6 + 2;
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath();
+      ctx.ellipse(x + w * 0.45, top - 1, 8, flap, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(x + w * 0.7, top - 1, 8, flap, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    } else {
+      for (let i = 0; i < 3; i += 1) {
+        const lx = x + 8 + i * ((w - 12) / 3);
+        ctx.beginPath();
+        ctx.moveTo(lx, cy);
+        ctx.lineTo(lx - 3, top + h);
+        ctx.stroke();
+      }
+    }
+    ctx.beginPath();
+    ctx.ellipse(x + w / 2 + 2, cy, w / 2 - 3, h * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x + 5, cy - 2, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x + 3, cy - 6);
+    ctx.lineTo(x - 2, top - 2);
+    ctx.stroke();
+    ctx.fillStyle = colors.surface;
+    ctx.fillRect(x + 2, cy - 4, 2, 2);
+  }
+
+  function drawObstacle(o) {
+    const top = groundY() - obstacleBottom(o) - o.h;
+    if (o.type === "build") {
+      rounded(o.x, top, o.w, o.h, 5);
+      ctx.fillStyle = colors.failBg;
+      ctx.fill();
+      ctx.strokeStyle = colors.fail;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = colors.fail;
+      ctx.font = `700 13px ${colors.mono}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("✗", o.x + o.w / 2, top + Math.min(14, o.h / 2));
+    } else if (o.type === "bugs") {
+      drawBug(o.x, top, 24, o.h, false);
+      drawBug(o.x + 26, top, 24, o.h, false);
+    } else {
+      drawBug(o.x, top, o.w, o.h, o.type === "flaky");
+    }
+  }
+
+  function drawPlayer() {
+    const x = playerX();
+    const gy = groundY();
+    const y = gy - SIZE - player.h;
+    const lift = Math.min(player.h, 130) / 130;
+
+    ctx.fillStyle = colors.line;
+    ctx.globalAlpha = 0.8 - lift * 0.5;
+    ctx.beginPath();
+    ctx.ellipse(x + SIZE / 2, gy + 2, (SIZE / 2) * (1 - lift * 0.45), 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    rounded(x, y, SIZE, SIZE, 7);
+    ctx.fillStyle = state === "over" ? colors.fail : colors.accent;
+    ctx.fill();
+
+    ctx.fillStyle = colors.surface;
+    ctx.strokeStyle = colors.surface;
+    if (state === "over") {
+      ctx.lineWidth = 2;
+      [[x + 13, y + 9], [x + 19, y + 9]].forEach(([ex, ey]) => {
+        ctx.beginPath();
+        ctx.moveTo(ex - 2, ey - 2); ctx.lineTo(ex + 2, ey + 2);
+        ctx.moveTo(ex + 2, ey - 2); ctx.lineTo(ex - 2, ey + 2);
+        ctx.stroke();
+      });
+    } else {
+      ctx.fillRect(x + 13, y + 7, 3, 6);
+      ctx.fillRect(x + 19, y + 7, 3, 6);
+    }
+  }
+
+  function draw() {
+    if (!W) return;
+    const gy = groundY();
+    ctx.clearRect(0, 0, W, H);
+
+    // Sky: drifting "lines of code"
+    ctx.fillStyle = colors.chip;
+    skyBars.forEach((bar) => { rounded(bar.x, bar.y, bar.w, 5, 3); ctx.fill(); });
+
+    // Ground
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, gy + 0.5);
+    ctx.lineTo(W, gy + 0.5);
+    ctx.stroke();
+    ctx.fillStyle = colors.line;
+    const offset = distance % 24;
+    for (let x = -offset; x < W; x += 24) {
+      const k = Math.round((x + distance) / 24);
+      ctx.fillRect(x, gy + 9 + ((k * 7) % 3) * 6, 4 + ((k * 5) % 3) * 3, 1.5);
+    }
+
+    obstacles.forEach(drawObstacle);
+    drawPlayer();
+
+    // HUD
+    ctx.fillStyle = colors.subtle;
+    ctx.font = `600 12px ${colors.mono}`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "top";
+    const pad = (n) => String(n).padStart(5, "0");
+    ctx.fillText(`HI ${pad(best)}  ${pad(meters())}m`, W - 16, 14);
+
+    if (banner) {
+      ctx.globalAlpha = Math.min(1, banner.t * 2);
+      ctx.fillStyle = colors.pass;
+      ctx.font = `700 15px ${colors.mono}`;
+      ctx.textAlign = "center";
+      ctx.fillText(banner.text, W / 2, 30);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  /* ----- game flow ----- */
+  function frame(time) {
+    if (state !== "running") { raf = null; return; }
+    if (lastTime === null) lastTime = time; // first frame after start/resume
+    const dt = Math.min(Math.max((time - lastTime) / 1000, 0), 1 / 30);
+    lastTime = time;
+    update(dt);
+    draw();
+    if (state === "running") raf = requestAnimationFrame(frame);
+  }
+
+  function loop() {
+    lastTime = null;
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+
+  function setOverlay(title, text) {
+    overlayTitle.textContent = title;
+    overlayText.textContent = text;
+  }
+
+  function start() {
+    readColors();
+    reset();
+    state = "running";
+    runner.classList.add("is-running");
+    scoreEl.textContent = "0m";
+    statusEl.textContent = "Deploying…";
+    startLabel.textContent = "Restart ";
+    loop();
+  }
+
+  function pause() {
+    if (state !== "running") return;
+    state = "paused";
+    runner.classList.remove("is-running");
+    setOverlay("Paused", "Press space or tap to resume");
+  }
+
+  function resume() {
+    state = "running";
+    runner.classList.add("is-running");
+    loop();
+  }
+
+  function gameOver() {
+    state = "over";
+    runner.classList.remove("is-running");
+    const m = meters();
+    const newBest = m > best;
+    if (newBest) {
+      best = m;
+      bestEl.textContent = `${best}m`;
+      try { localStorage.setItem(BEST_KEY, String(best)); } catch {}
+    }
+    draw();
+    setOverlay(newBest ? `New best: ${m}m` : `Build failed at ${m}m`, "Press space or tap to try again");
+    statusEl.textContent = newBest ? `New best! You shipped ${m}m.` : `Build failed at ${m}m. Best is ${best}m.`;
+    startLabel.textContent = "Run again ";
+  }
+
+  function press() {
+    if (state === "idle" || state === "over") start();
+    else if (state === "paused") resume();
+    else if (player.h <= 0 && player.vy <= 0) { jump(); jumpHeld = true; }
+    else { jumpBuffer = 0.12; jumpHeld = true; }
+  }
+
+  function release() {
+    if (jumpHeld && player && player.vy > SHORT_HOP) player.vy = SHORT_HOP;
+    jumpHeld = false;
+  }
+
+  /* ----- input ----- */
+  const JUMP_KEYS = new Set(["Space", "ArrowUp", "KeyW"]);
+
+  function wantsKeys(event) {
+    if (panel.hidden || document.querySelector("dialog[open]")) return false;
+    const rect = stage.getBoundingClientRect();
+    if (rect.bottom < 60 || rect.top > window.innerHeight - 60) return false;
+    const target = event.target instanceof Element ? event.target : document.body;
+    if (target.closest("input, textarea, [contenteditable]")) return false;
+    // Let Space/Enter work on other buttons and links normally.
+    if (target.closest("button, a") && !target.closest(".runner-stage")) return false;
+    return true;
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (!JUMP_KEYS.has(event.code) || !wantsKeys(event)) return;
+    event.preventDefault();
+    if (!event.repeat) press();
+  });
+  document.addEventListener("keyup", (event) => {
+    if (JUMP_KEYS.has(event.code)) release();
+  });
+
+  stage.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    stage.focus({ preventScroll: true });
+    press();
+  });
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
+
+  startButton.addEventListener("click", () => {
+    start();
+    stage.focus({ preventScroll: true });
+  });
+
+  // Pause when the game leaves the screen, the tab, or its panel.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) pause();
+    }, { threshold: 0.4 }).observe(stage);
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
+  // Redraw in the new colors when the theme changes.
+  new MutationObserver(() => { readColors(); draw(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  readColors();
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(stage);
+  else window.addEventListener("resize", resize);
+  resize();
+})();

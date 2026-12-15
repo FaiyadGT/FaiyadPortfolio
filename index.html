@@ -41,7 +41,7 @@
           <li><a href="#experience">Experience</a></li>
           <li><a href="#projects">Projects</a></li>
           <li><a href="#skills">Skills</a></li>
-          <li><a href="#play">Play</a></li>
+          <li><a class="nav-play" href="#play">Play <span class="nav-badge">game</span></a></li>
           <li><a class="nav-contact" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a></li>
         </ul>
         <div class="nav-actions">
@@ -59,9 +59,10 @@
     <main>
       <section class="hero container" id="home" aria-labelledby="hero-title">
         <div class="hero-copy">
+          <a class="hero-pill" href="#play"><span class="hero-pill-tag">New</span> Take a break and play a game <span aria-hidden="true">→</span></a>
           <h1 id="hero-title">
             <span class="title-line">I’m Faiyad.</span>
-            <span class="title-line">I build <span class="title-accent">software that tests software.</span></span>
+            <span class="title-line">I build software <span class="title-accent">and make sure it works.</span></span>
           </h1>
           <p class="hero-summary">Computer science student at Wayne State, graduating May 2027. Most recently, I built a test-results dashboard at United Wholesale Mortgage. On the side, I’m working on a stock research tool and a lane detection program.</p>
           <div class="hero-actions">
@@ -186,20 +187,47 @@
 
       <section class="section section-bordered container" id="play" aria-labelledby="play-title">
         <div class="section-heading section-heading-row">
-          <div><p class="eyebrow">Take a break</p><h2 id="play-title">Squash the<br /><span>flaky tests.</span></h2></div>
+          <div><p class="eyebrow">Take a break</p><h2 id="play-title">Ship it<br /><span>or squash it.</span></h2></div>
           <span class="section-mark" aria-hidden="true">04 / 04</span>
         </div>
-        <div class="game">
-          <div class="game-board" role="group" aria-label="Test suite"></div>
-          <div class="game-panel">
-            <p class="game-intro">Tests start failing at random. Click a red one to fix it before its timer runs out. Miss three and the build breaks. It speeds up as you go.</p>
-            <dl class="game-stats">
-              <div><dt>Fixed</dt><dd class="game-score">0</dd></div>
-              <div><dt>Build health</dt><dd class="game-lives" aria-label="3 of 3"><span></span><span></span><span></span></dd></div>
-              <div><dt>Best</dt><dd class="game-best">0</dd></div>
-            </dl>
-            <button class="button button-primary game-start" type="button">Start build <span aria-hidden="true">▸</span></button>
-            <p class="game-status" aria-live="polite">Ready when you are.</p>
+        <div class="play-body">
+          <div class="play-tabs" role="tablist" aria-label="Games">
+            <button type="button" role="tab" id="tab-runner" aria-selected="true" aria-controls="panel-runner">Deploy Runner</button>
+            <button type="button" role="tab" id="tab-flaky" aria-selected="false" aria-controls="panel-flaky" tabindex="-1">Squash the flaky tests</button>
+          </div>
+
+          <div class="play-panel" id="panel-runner" role="tabpanel" aria-labelledby="tab-runner">
+            <div class="runner">
+              <div class="runner-stage" tabindex="0" role="application" aria-label="Deploy Runner. Press space or tap to jump.">
+                <canvas class="runner-canvas" aria-hidden="true"></canvas>
+                <p class="runner-overlay"><strong>Deploy Runner</strong><span>Press space or tap to start</span></p>
+              </div>
+              <div class="runner-bar">
+                <p class="game-intro">Get the release out the door. Jump over bugs and failing builds, but stay low when flaky tests fly overhead. Hold to jump higher.</p>
+                <dl class="game-stats runner-stats">
+                  <div><dt>Distance</dt><dd class="runner-score">0m</dd></div>
+                  <div><dt>Best</dt><dd class="runner-best">0m</dd></div>
+                </dl>
+                <button class="button button-primary runner-start" type="button">Start run <span aria-hidden="true">▸</span></button>
+              </div>
+              <p class="game-status runner-status" aria-live="polite">Space, ↑, or tap to jump.</p>
+            </div>
+          </div>
+
+          <div class="play-panel" id="panel-flaky" role="tabpanel" aria-labelledby="tab-flaky" hidden>
+            <div class="game">
+              <div class="game-board" role="group" aria-label="Test suite"></div>
+              <div class="game-panel">
+                <p class="game-intro">Tests start failing at random. Click a red one to fix it before its timer runs out. Miss three and the build breaks. It speeds up as you go.</p>
+                <dl class="game-stats">
+                  <div><dt>Fixed</dt><dd class="game-score">0</dd></div>
+                  <div><dt>Build health</dt><dd class="game-lives" aria-label="3 of 3"><span></span><span></span><span></span></dd></div>
+                  <div><dt>Best</dt><dd class="game-best">0</dd></div>
+                </dl>
+                <button class="button button-primary game-start" type="button">Start build <span aria-hidden="true">▸</span></button>
+                <p class="game-status" aria-live="polite">Ready when you are.</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

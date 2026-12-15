@@ -10,6 +10,8 @@
   .about-grid { grid-template-columns: 1fr .9fr; gap: 52px; }
   .section { padding-top: 72px; padding-bottom: 72px; }
   .game { grid-template-columns: 1fr; gap: 28px; }
+  .runner-bar { grid-template-columns: 1fr auto; gap: 20px 28px; }
+  .runner-bar .game-intro { grid-column: 1 / -1; max-width: none; }
 }
 
 @media (max-width: 680px) {
@@ -18,6 +20,12 @@
   .nav { min-height: 68px; }
   .nav-actions { order: 2; margin-left: auto; margin-right: 10px; }
   .palette-trigger { display: none; }
+  .runner-stage { height: 220px; }
+  .runner-bar { grid-template-columns: 1fr; gap: 16px; }
+  .runner-stats { min-width: 0; }
+  .play-tabs { display: flex; width: 100%; }
+  .play-tabs [role="tab"] { flex: 1; padding-inline: 10px; font-size: .8rem; }
+  .hero-pill { margin-bottom: 20px; font-size: .78rem; }
   .game { grid-template-columns: 1fr; }
   .game-board { gap: 6px; }
   .game-cell { min-height: 64px; font-size: .62rem; }
