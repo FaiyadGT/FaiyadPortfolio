@@ -68,6 +68,11 @@
   .projects-grid { grid-template-columns: 1fr; }
   .project-card { padding: 22px; }
   .project-card > p:not(.project-type) { min-height: 0; }
+  .project-card.is-featured { grid-template-columns: 1fr; gap: 0; padding: 0; }
+  .project-card.is-featured .project-body { padding: 22px; }
+  .project-shot, .project-card.is-reversed .project-shot { order: -1; border-bottom: 1px solid var(--line); border-left: 0; border-right: 0; }
+  .project-card.is-reversed { padding: 0; }
+  .project-shot img { max-height: 220px; }
   .contact-section, .contact-inner { min-height: calc(100svh - 68px); }
   .contact-inner { padding-top: 68px; padding-bottom: 44px; }
   .contact-links { flex-wrap: wrap; gap: 12px 22px; margin-top: 52px; }
