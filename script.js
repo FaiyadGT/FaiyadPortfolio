@@ -107,7 +107,7 @@ if ("IntersectionObserver" in window) {
   document.body.classList.add("js-ready");
 
   const revealTargets = document.querySelectorAll(
-    ".section-heading, .about-copy, .fact-card, .experience-entry, .skill-group, .project-card, .play-body, .contact-inner > *",
+    ".section-heading, .about-copy, .fact-card, .experience-entry, .skill-group, .feature, .mini-project, .play-body, .contact-inner > *",
   );
 
   revealTargets.forEach((element, index) => {
@@ -418,7 +418,7 @@ document.querySelector(".run-tests")?.addEventListener("click", openTests);
 
 /* ---------- Card spotlight ---------- */
 if (window.matchMedia("(hover: hover)").matches) {
-  document.querySelectorAll(".project-card, .skill-group").forEach((card) => {
+  document.querySelectorAll(".mini-project, .skill-group").forEach((card) => {
     card.addEventListener("pointermove", (event) => {
       const rect = card.getBoundingClientRect();
       card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
