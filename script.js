@@ -522,6 +522,7 @@ if (window.matchMedia("(hover: hover)").matches) {
   }
 
   function start() {
+    clearTimeout(spawnTimer); // restarting mid-round
     cells.forEach(setPassing);
     score = 0;
     lives = MAX_LIVES;
@@ -529,8 +530,7 @@ if (window.matchMedia("(hover: hover)").matches) {
     renderLives();
     running = true;
     game.classList.add("is-running");
-    startButton.disabled = true;
-    startLabel.textContent = "Build running ";
+    startLabel.textContent = "Restart ";
     statusEl.textContent = "Build running…";
     spawnTimer = setTimeout(failRandomCell, 500);
   }
@@ -541,7 +541,6 @@ if (window.matchMedia("(hover: hover)").matches) {
     clearTimeout(spawnTimer);
     cells.forEach(setPassing);
     game.classList.remove("is-running");
-    startButton.disabled = false;
     startLabel.textContent = "Run it again ";
     const newBest = score > best;
     if (newBest) {
@@ -912,7 +911,8 @@ playTabs.forEach((tab, index) => {
 
   /* ----- game flow ----- */
   function frame(time) {
-    if (state !== "running") { raf = null; return; }
+    raf = null; // this frame has fired; schedule the next one only if still running
+    if (state !== "running") return;
     if (lastTime === null) lastTime = time; // first frame after start/resume
     const dt = Math.min(Math.max((time - lastTime) / 1000, 0), 1 / 30);
     lastTime = time;
