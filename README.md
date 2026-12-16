@@ -9,7 +9,8 @@ A single-page portfolio built with plain HTML, CSS, and JavaScript. There is no 
 - **Light and dark themes** that follow the system setting, with a manual toggle that is remembered.
 - **Command menu**: press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> to jump to sections, open links, copy the email address, or switch themes.
 - **Live page tests**: "Run tests on this page" in the footer checks links, images, alt text, contrast, the theme toggle, and the résumé link in the browser.
-- **Two mini-games** in the Play section:
+- **Three mini-games** in the Play section:
+  - *Commit Snake*: steer a growing commit history around the board, collect commits, and grab release tags before they expire. Arrow keys, WASD, or swipe.
   - *Deploy Runner*: an endless runner drawn on a canvas. Jump bugs and failing builds; flaky tests fly overhead.
   - *Squash the flaky tests*: click failing tests before their timers run out.
 - Accessible by default: skip link, keyboard support, visible focus, WCAG AA contrast, and reduced-motion support.

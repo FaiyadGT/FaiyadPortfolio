@@ -27,8 +27,8 @@
         document.documentElement.dataset.theme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="style.css?v=20261216d" />
-    <link rel="stylesheet" href="mediaqueries.css?v=20261216d" />
+    <link rel="stylesheet" href="style.css?v=20261216e" />
+    <link rel="stylesheet" href="mediaqueries.css?v=20261216e" />
   </head>
   <body>
     <a class="skip-link" href="#about">Skip to content</a>
@@ -245,11 +245,30 @@
         </div>
         <div class="play-body">
           <div class="play-tabs" role="tablist" aria-label="Games">
-            <button type="button" role="tab" id="tab-runner" aria-selected="true" aria-controls="panel-runner">Deploy Runner</button>
-            <button type="button" role="tab" id="tab-flaky" aria-selected="false" aria-controls="panel-flaky" tabindex="-1">Squash the flaky tests</button>
+            <button type="button" role="tab" id="tab-snake" aria-selected="true" aria-controls="panel-snake">Commit Snake</button>
+            <button type="button" role="tab" id="tab-runner" aria-selected="false" aria-controls="panel-runner" tabindex="-1">Deploy Runner</button>
+            <button type="button" role="tab" id="tab-flaky" aria-selected="false" aria-controls="panel-flaky" tabindex="-1"><span class="tab-full">Squash the flaky tests</span><span class="tab-short">Flaky tests</span></button>
           </div>
 
-          <div class="play-panel" id="panel-runner" role="tabpanel" aria-labelledby="tab-runner">
+          <div class="play-panel" id="panel-snake" role="tabpanel" aria-labelledby="tab-snake">
+            <div class="snake-game">
+              <div class="runner-stage snake-stage" tabindex="0" role="application" aria-label="Commit Snake. Use the arrow keys or swipe to steer.">
+                <canvas class="runner-canvas" aria-hidden="true"></canvas>
+                <p class="runner-overlay"><strong>Commit Snake</strong><span>Press space or tap to start</span></p>
+              </div>
+              <div class="runner-bar">
+                <p class="game-intro">Grow your commit history. Steer into new commits to add them to the branch, and grab release tags before they expire for a bonus. Hit a wall or your own history and it’s a merge conflict.</p>
+                <dl class="game-stats runner-stats">
+                  <div><dt>Commits</dt><dd class="snake-score">0</dd></div>
+                  <div><dt>Best</dt><dd class="snake-best">0</dd></div>
+                </dl>
+                <button class="button button-primary snake-start" type="button">Start branch <span aria-hidden="true">▸</span></button>
+              </div>
+              <p class="game-status snake-status" aria-live="polite">Arrow keys, WASD, or swipe to steer. Space pauses.</p>
+            </div>
+          </div>
+
+          <div class="play-panel" id="panel-runner" role="tabpanel" aria-labelledby="tab-runner" hidden>
             <div class="runner">
               <div class="runner-stage" tabindex="0" role="application" aria-label="Deploy Runner. Press space or tap to jump.">
                 <canvas class="runner-canvas" aria-hidden="true"></canvas>
@@ -315,6 +334,6 @@
     </dialog>
 
     <div class="toast" role="status" aria-live="polite"></div>
-    <script src="script.js?v=20261216d"></script>
+    <script src="script.js?v=20261216e"></script>
   </body>
 </html>

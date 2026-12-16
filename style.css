@@ -346,6 +346,7 @@ dialog[open] { animation: dialog-in .22s var(--ease); }
 .play-tabs { display: inline-flex; gap: 4px; margin-bottom: 22px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
 .play-tabs [role="tab"] { padding: 8px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: .85rem; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
 .play-tabs [role="tab"]:hover { color: var(--text); }
+.play-tabs .tab-short { display: none; }
 .play-tabs [role="tab"][aria-selected="true"] { background: var(--text); color: var(--bg); }
 
 /* ---------- Deploy Runner ---------- */
@@ -361,6 +362,14 @@ dialog[open] { animation: dialog-in .22s var(--ease); }
 .runner-bar .game-intro { max-width: 470px; }
 .runner-stats { grid-template-columns: repeat(2, 1fr); min-width: 240px; }
 .runner-status { margin-top: -6px; }
+
+/* ---------- Commit Snake (reuses the runner stage and bar) ---------- */
+.snake-game { display: grid; gap: 20px; }
+.snake-stage { height: 340px; }
+.snake-game.is-running .snake-stage { touch-action: none; }
+.snake-stage .runner-overlay { inset: 0; background: color-mix(in srgb, var(--surface) 78%, transparent); }
+.snake-game.is-running .runner-overlay { opacity: 0; }
+.snake-status { margin-top: -6px; }
 
 /* ---------- Game ---------- */
 .game { display: grid; grid-template-columns: 1.25fr .75fr; gap: 40px; align-items: center; }

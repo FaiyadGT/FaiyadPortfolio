@@ -190,6 +190,7 @@ const commands = [
   { label: "Experience", group: "Go to", run: () => goTo("#experience") },
   { label: "Projects", group: "Go to", run: () => goTo("#projects") },
   { label: "Skills", group: "Go to", run: () => goTo("#skills") },
+  { label: "Play Commit Snake", group: "Game", keywords: "snake git arcade", run: () => { selectPlayTab("tab-snake"); goTo("#play"); } },
   { label: "Play Deploy Runner", group: "Game", keywords: "jump runner", run: () => { selectPlayTab("tab-runner"); goTo("#play"); } },
   { label: "Play Squash the flaky tests", group: "Game", keywords: "click", run: () => { selectPlayTab("tab-flaky"); goTo("#play"); } },
   { label: "Contact", group: "Go to", run: () => goTo("#contact") },
@@ -1029,6 +1030,480 @@ playTabs.forEach((tab, index) => {
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 
   // Redraw in the new colors when the theme changes.
+  new MutationObserver(() => { readColors(); draw(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  readColors();
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(stage);
+  else window.addEventListener("resize", resize);
+  resize();
+})();
+
+/* ---------- Game: Commit Snake ---------- */
+(() => {
+  const game = document.querySelector(".snake-game");
+  if (!game) return;
+  const panel = game.closest(".play-panel");
+  const stage = game.querySelector(".snake-stage");
+  const canvas = game.querySelector(".runner-canvas");
+  const ctx = canvas.getContext("2d");
+  const overlayTitle = game.querySelector(".runner-overlay strong");
+  const overlayText = game.querySelector(".runner-overlay span");
+  const scoreEl = game.querySelector(".snake-score");
+  const bestEl = game.querySelector(".snake-best");
+  const statusEl = game.querySelector(".snake-status");
+  const startButton = game.querySelector(".snake-start");
+  const startLabel = startButton.firstChild;
+
+  const BEST_KEY = "faiyad-snake-best";
+  const TARGET_CELL = 22;     // px; the grid is sized to the stage when a game starts
+  const HUD = 34;             // px strip above the board for the score
+  const PAD = 10;             // px around the board
+  const START_TICK = 0.14;    // seconds per move
+  const MIN_TICK = 0.065;
+  const TAG_LIFE = 7;         // seconds a release tag stays on the board
+  const MESSAGES = [
+    "fix: typo in README", "feat: add dark mode", "refactor: extract hook", "test: cover edge cases",
+    "chore: bump deps", "fix: off-by-one", "perf: memoize selector", "docs: add setup steps",
+    "feat: add search", "fix: flaky test", "style: format files", "ci: cache dependencies",
+  ];
+  const DIRS = {
+    ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1],
+    ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0],
+  };
+
+  let W = 0;
+  let H = 0;
+  let colors = {};
+  let state = "idle"; // idle | running | paused | over
+  let raf = null;
+  let lastTime = null;
+  let clock = 0;
+
+  let best = 0;
+  try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch {}
+  bestEl.textContent = String(best);
+
+  let cols;
+  let rows;
+  let snake;      // grid cells, head first
+  let prev;       // positions before the last move, for smooth drawing
+  let dir;
+  let queue;      // buffered turns, so quick double taps aren't lost
+  let food;
+  let tag;
+  let tagsShipped;
+  let sinceTag;
+  let score;
+  let tick;
+  let acc;
+  let popups;
+  let crash;
+
+  function readColors() {
+    const css = getComputedStyle(document.documentElement);
+    const get = (name) => css.getPropertyValue(name).trim();
+    colors = {
+      text: get("--text"), subtle: get("--subtle"), line: get("--line"), surface: get("--surface"),
+      accent: get("--accent"), onAccent: get("--on-accent"), pass: get("--pass"), fail: get("--fail"),
+      mono: get("--mono") || "monospace",
+    };
+  }
+
+  function reset() {
+    cols = Math.max(12, Math.floor((W - PAD * 2) / TARGET_CELL));
+    rows = Math.max(10, Math.floor((H - HUD - PAD) / TARGET_CELL));
+    const x = Math.max(3, Math.floor(cols / 4));
+    const y = Math.floor(rows / 2);
+    snake = [{ x, y }, { x: x - 1, y }, { x: x - 2, y }];
+    prev = snake.map((s) => ({ ...s }));
+    dir = [1, 0];
+    queue = [];
+    tag = null;
+    tagsShipped = 0;
+    sinceTag = 0;
+    score = 0;
+    tick = START_TICK;
+    acc = 0;
+    popups = [];
+    crash = null;
+    food = freeCell();
+  }
+
+  function freeCell() {
+    const taken = new Set(snake.map((s) => `${s.x},${s.y}`));
+    if (food) taken.add(`${food.x},${food.y}`);
+    if (tag) taken.add(`${tag.x},${tag.y}`);
+    const free = [];
+    for (let y = 0; y < rows; y += 1) {
+      for (let x = 0; x < cols; x += 1) if (!taken.has(`${x},${y}`)) free.push({ x, y });
+    }
+    return free.length ? free[Math.floor(Math.random() * free.length)] : null;
+  }
+
+  function resize() {
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = rect.width;
+    H = rect.height;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Mid-game the grid stays the same and is scaled to fit; otherwise refit it.
+    if (!snake || state === "idle") reset();
+    draw();
+  }
+
+  /* ----- rules ----- */
+  function turn(d) {
+    const last = queue.length ? queue[queue.length - 1] : dir;
+    if ((d[0] === last[0] && d[1] === last[1]) || (d[0] === -last[0] && d[1] === -last[1])) return;
+    if (queue.length < 2) queue.push(d);
+  }
+
+  const same = (a, b) => a && b && a.x === b.x && a.y === b.y;
+
+  function addPopup(text, cell, color) {
+    popups.push({ text, x: cell.x, y: cell.y, t: 1.3, color });
+  }
+
+  function step() {
+    if (queue.length) dir = queue.shift();
+    const next = { x: snake[0].x + dir[0], y: snake[0].y + dir[1] };
+    const eatsCommit = same(next, food);
+    const eatsTag = same(next, tag);
+    const grows = eatsCommit || eatsTag;
+
+    if (next.x < 0 || next.y < 0 || next.x >= cols || next.y >= rows) return gameOver("wall", next);
+    // The tail moves out of the way this turn unless the snake is growing.
+    const body = grows ? snake : snake.slice(0, -1);
+    if (body.some((s) => same(s, next))) return gameOver("self", next);
+
+    prev = snake.map((s) => ({ ...s }));
+    snake.unshift(next);
+    if (grows) prev.push({ ...prev[prev.length - 1] });
+    else snake.pop();
+
+    if (eatsCommit) {
+      score += 1;
+      sinceTag += 1;
+      addPopup(MESSAGES[Math.floor(Math.random() * MESSAGES.length)], next, colors.pass);
+      food = freeCell();
+      if (sinceTag >= 5 && !tag) {
+        const cell = freeCell();
+        if (cell) tag = { ...cell, life: TAG_LIFE, label: `v1.${tagsShipped}` };
+        sinceTag = 0;
+      }
+      tick = Math.max(MIN_TICK, START_TICK - score * 0.0022);
+    }
+    if (eatsTag) {
+      score += 3;
+      tagsShipped += 1;
+      addPopup(`released ${tag.label} +3`, next, colors.accent);
+      tag = null;
+    }
+    if (grows) scoreEl.textContent = String(score);
+    if (!food && !tag) gameOver("win", next);
+  }
+
+  function update(dt) {
+    acc += dt;
+    while (acc >= tick && state === "running") {
+      acc -= tick;
+      step();
+    }
+    if (tag) {
+      tag.life -= dt;
+      if (tag.life <= 0) tag = null;
+    }
+    popups.forEach((p) => { p.t -= dt; });
+    popups = popups.filter((p) => p.t > 0);
+  }
+
+  /* ----- drawing ----- */
+  function rounded(x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  }
+
+  function draw() {
+    if (!W || !snake) return;
+    ctx.clearRect(0, 0, W, H);
+    const cell = Math.min((W - PAD * 2) / cols, (H - HUD - PAD) / rows);
+    const ox = (W - cols * cell) / 2;
+    const oy = HUD + (H - HUD - PAD - rows * cell) / 2;
+    const px = (gx) => ox + (gx + 0.5) * cell;
+    const py = (gy) => oy + (gy + 0.5) * cell;
+
+    // Board: an outline for the walls and a faint dot grid
+    rounded(ox - 4, oy - 4, cols * cell + 8, rows * cell + 8, 10);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = colors.line;
+    for (let y = 0; y < rows; y += 1) {
+      for (let x = 0; x < cols; x += 1) ctx.fillRect(px(x) - 1, py(y) - 1, 2, 2);
+    }
+
+    // HUD
+    ctx.fillStyle = colors.subtle;
+    ctx.font = `600 12px ${colors.mono}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`main · ${score} commit${score === 1 ? "" : "s"}`, ox, HUD / 2 - 2);
+    ctx.textAlign = "right";
+    ctx.fillText(`best ${best}`, ox + cols * cell, HUD / 2 - 2);
+
+    // Next commit to collect
+    if (food) {
+      const pulse = 1 + Math.sin(clock * 6) * 0.08;
+      ctx.fillStyle = colors.pass;
+      ctx.globalAlpha = 0.18;
+      ctx.beginPath();
+      ctx.arc(px(food.x), py(food.y), cell * 0.48 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(px(food.x), py(food.y), cell * 0.26, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Release tag, with a ring showing the time it has left
+    if (tag) {
+      const cx = px(tag.x);
+      const cy = py(tag.y);
+      const blink = tag.life < 2 && Math.floor(clock * 8) % 2 === 0;
+      ctx.globalAlpha = blink ? 0.4 : 1;
+      ctx.font = `700 ${Math.round(cell * 0.46)}px ${colors.mono}`;
+      const w = Math.max(cell * 0.95, ctx.measureText(tag.label).width + cell * 0.4);
+      rounded(cx - w / 2, cy - cell * 0.36, w, cell * 0.72, cell * 0.36);
+      ctx.fillStyle = colors.accent;
+      ctx.fill();
+      ctx.fillStyle = colors.onAccent;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(tag.label, cx, cy + 1);
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(w / 2, cell * 0.5) + 4, -Math.PI / 2, -Math.PI / 2 + (tag.life / TAG_LIFE) * Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // The snake: a branch line through each commit, like a git graph
+    const f = state === "running" ? Math.min(acc / tick, 1) : 1;
+    const points = snake.map((s, i) => {
+      const p = prev[i] || s;
+      return { x: px(p.x + (s.x - p.x) * f), y: py(p.y + (s.y - p.y) * f) };
+    });
+    const body = state === "over" && crash ? colors.fail : colors.accent;
+    ctx.strokeStyle = body;
+    ctx.lineWidth = Math.max(2, cell * 0.16);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    for (let i = points.length - 1; i > 0; i -= 1) {
+      ctx.globalAlpha = 1 - (i / points.length) * 0.5;
+      ctx.beginPath();
+      ctx.arc(points[i].x, points[i].y, cell * 0.24, 0, Math.PI * 2);
+      ctx.fillStyle = colors.surface;
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.5, cell * 0.1);
+      ctx.strokeStyle = body;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // Head (HEAD, naturally) with eyes facing the direction of travel
+    const head = points[0];
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.arc(head.x, head.y, cell * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = colors.surface;
+    const [dx, dy] = dir;
+    [-1, 1].forEach((side) => {
+      ctx.beginPath();
+      ctx.arc(head.x + dx * cell * 0.13 - dy * side * cell * 0.15, head.y + dy * cell * 0.13 + dx * side * cell * 0.15, cell * 0.07, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    if (crash) {
+      ctx.strokeStyle = colors.fail;
+      ctx.lineWidth = 2.5;
+      const cx = px(Math.min(Math.max(crash.x, -0.3), cols - 0.7));
+      const cy = py(Math.min(Math.max(crash.y, -0.3), rows - 0.7));
+      const r = cell * 0.22;
+      ctx.beginPath();
+      ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r);
+      ctx.moveTo(cx + r, cy - r); ctx.lineTo(cx - r, cy + r);
+      ctx.stroke();
+    }
+
+    // Commit messages floating up from where they were collected
+    ctx.font = `600 12px ${colors.mono}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    popups.forEach((p) => {
+      const half = ctx.measureText(p.text).width / 2 + 6;
+      const x = Math.min(Math.max(px(p.x), half), W - half);
+      const y = Math.max(py(p.y) - cell * 0.6 - (1.3 - p.t) * 22, HUD + 18);
+      ctx.globalAlpha = Math.min(1, p.t * 2);
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, x, y);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  /* ----- game flow ----- */
+  function frame(time) {
+    raf = null; // this frame has fired; schedule the next one only if still running
+    if (state !== "running") return;
+    if (lastTime === null) lastTime = time;
+    const dt = Math.min(Math.max((time - lastTime) / 1000, 0), 1 / 20);
+    lastTime = time;
+    clock += dt;
+    update(dt);
+    draw();
+    if (state === "running") raf = requestAnimationFrame(frame);
+  }
+
+  function loop() {
+    lastTime = null;
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+
+  function setOverlay(title, text) {
+    overlayTitle.textContent = title;
+    overlayText.textContent = text;
+  }
+
+  function start() {
+    readColors();
+    reset();
+    state = "running";
+    game.classList.add("is-running");
+    scoreEl.textContent = "0";
+    statusEl.textContent = "Committing…";
+    startLabel.textContent = "Restart ";
+    draw();
+    loop();
+  }
+
+  function pause() {
+    if (state !== "running") return;
+    state = "paused";
+    game.classList.remove("is-running");
+    setOverlay("Paused", "Press space or tap to resume");
+    statusEl.textContent = "Paused.";
+  }
+
+  function resume() {
+    state = "running";
+    game.classList.add("is-running");
+    statusEl.textContent = "Committing…";
+    loop();
+  }
+
+  function gameOver(reason, cell) {
+    state = "over";
+    crash = reason === "win" ? null : cell;
+    prev = snake.map((s) => ({ ...s }));
+    popups = [];
+    game.classList.remove("is-running");
+    const newBest = score > best;
+    if (newBest) {
+      best = score;
+      bestEl.textContent = String(best);
+      try { localStorage.setItem(BEST_KEY, String(best)); } catch {}
+    }
+    draw();
+    const why = {
+      wall: "Your branch ran off the edge.",
+      self: "You ran into your own history.",
+      win: "You filled the whole repo!",
+    }[reason];
+    const n = `${score} commit${score === 1 ? "" : "s"}`;
+    setOverlay(newBest ? `New best: ${n}` : reason === "win" ? "Repo complete" : "Merge conflict", `${why} Space or tap to retry`);
+    statusEl.textContent = `${why} ${n} merged. ${newBest ? "That's a new best!" : `Best is ${best}.`}`;
+    startLabel.textContent = "New branch ";
+  }
+
+  function press() {
+    if (state === "idle" || state === "over") start();
+    else if (state === "paused") resume();
+    else pause();
+  }
+
+  /* ----- input ----- */
+  function wantsKeys(event, needsFocus) {
+    if (panel.hidden || document.querySelector("dialog[open]")) return false;
+    const rect = stage.getBoundingClientRect();
+    if (rect.bottom < 60 || rect.top > window.innerHeight - 60) return false;
+    const target = event.target instanceof Element ? event.target : document.body;
+    if (target.closest("input, textarea, [contenteditable]")) return false;
+    if (target.closest("button, a") && !target.closest(".snake-stage")) return false;
+    // Arrow keys only steal page scrolling mid-game or when the board has focus.
+    if (needsFocus && !stage.contains(document.activeElement)) return false;
+    return true;
+  }
+
+  document.addEventListener("keydown", (event) => {
+    const d = DIRS[event.code];
+    const isToggle = event.code === "Space" || (event.code === "Enter" && event.target === stage);
+    if (!d && !isToggle) return;
+    if (!wantsKeys(event, Boolean(d) && state !== "running")) return;
+    event.preventDefault();
+    if (isToggle) {
+      if (!event.repeat) press();
+      return;
+    }
+    if (state === "idle" || state === "over") start();
+    else if (state === "paused") resume();
+    turn(d);
+  });
+
+  // Swipe to steer; tap to start, resume, or retry.
+  let swipe = null;
+  stage.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    stage.focus({ preventScroll: true });
+    swipe = { x: event.clientX, y: event.clientY, moved: false };
+  });
+  stage.addEventListener("pointermove", (event) => {
+    if (!swipe || state !== "running") return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+    turn(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
+    swipe = { x: event.clientX, y: event.clientY, moved: true };
+  });
+  stage.addEventListener("pointerup", () => {
+    if (swipe && !swipe.moved && state !== "running") press();
+    swipe = null;
+  });
+  stage.addEventListener("pointercancel", () => { swipe = null; });
+
+  startButton.addEventListener("click", () => {
+    start();
+    stage.focus({ preventScroll: true });
+  });
+
+  // Pause when the game leaves the screen, the tab, or its panel.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) pause();
+    }, { threshold: 0.4 }).observe(stage);
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
   new MutationObserver(() => { readColors(); draw(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
