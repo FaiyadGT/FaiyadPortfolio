@@ -11,6 +11,8 @@
   .section { padding-top: 72px; padding-bottom: 72px; }
   .game { grid-template-columns: 1fr; gap: 28px; }
   .runner-bar { grid-template-columns: 1fr auto; gap: 20px 28px; }
+  .nav-links { gap: 22px; }
+  .palette-trigger { display: none; }
   .runner-bar .game-intro { grid-column: 1 / -1; max-width: none; }
 }
 
